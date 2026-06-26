@@ -5,6 +5,8 @@ const log = (stack, level, pkg, message) => {
   console.log(`[${level.toUpperCase()}] [${stack}] [${pkg}] ${message}`);
 };
 
+const TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJNYXBDbGFpbXMiOnsiYXVkIjoiaHR0cDovLzIwLjI0NC41Ni4xNDQvZXZhbHVhdGlvbi1zZXJ2aWNlIiwiZW1haWwiOiJhbnVzaGthc2hhcm1hYTgyNzNAZ21haWwuY29tIiwiZXhwIjoxNzgyNDU4NzA3LCJpYXQiOjE3ODI0NTc4MDcsImlzcyI6IkFmZm9yZCBNZWRpY2FsIFRlY2hub2xvZ2llcyBQcml2YXRlIExpbWl0ZWQiLCJqdGkiOiI3MzkzNTc3Mi1hM2IyLTQwOGQtODMzNy1mNmVkYjgyNzJmYTUiLCJsb2NhbGUiOiJlbi1JTiIsIm5hbWUiOiJhbnVzaGthIiwic3ViIjoiN2MwYjg0MWMtNTIyZS00NTQ1LWE0NjMtZjg4YzRmZGJlNTQ1In0sImVtYWlsIjoiYW51c2hrYXNoYXJtYWE4MjczQGdtYWlsLmNvbSIsIm5hbWUiOiJhbnVzaGthIiwicm9sbE5vIjoiMjMwNTExMTYzMDAxMCIsImFjY2Vzc0NvZGUiOiJ4eGtKbmsiLCJjbGllbnRJRCI6IjdjMGI4NDFjLTUyMmUtNDU0NS1hNDYzLWY4OGM0ZmRiZTU0NSIsImNsaWVudFNlY3JldCI6ImhBQnJ5bkZ6ZGZQRlRaRGIifQ.GywsyTK6eQMzYqr5geDZygK5n_9zK1d10yNorx3Niec";
+
 function App() {
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -14,11 +16,12 @@ function App() {
   useEffect(() => {
     log('frontend', 'info', 'App', 'Fetching notifications');
     fetch('http://4.224.186.213/evaluation-service/notifications', {
-      headers: { 'Authorization': 'Bearer xxkJnk' }
+      headers: { 'Authorization': `Bearer ${TOKEN}` }
     })
       .then(res => res.json())
       .then(data => {
-        log('frontend', 'info', 'App', 'Data received: ' + JSON.stringify(data).slice(0,100));
+        console.log('RAW DATA:', data);
+        log('frontend', 'info', 'App', 'Data received');
         const list = Array.isArray(data) ? data : Array.isArray(data.notifications) ? data.notifications : Array.isArray(data.data) ? data.data : [];
         setNotifications(list);
         setLoading(false);
@@ -52,9 +55,9 @@ function App() {
               {filtered.length === 0 ? <Typography>No notifications found</Typography> : filtered.map((n, i) => (
                 <Card key={i} sx={{ mb: 2 }}>
                   <CardContent>
-                    <Typography variant="h6">{n.title}</Typography>
-                    <Typography>{n.message}</Typography>
-                    <Chip label={n.type} size="small" sx={{ mt: 1 }} />
+                    <Typography variant="h6">{n.title || n.Title || n.subject}</Typography>
+                    <Typography>{n.message || n.Message || n.body || n.content}</Typography>
+                    <Chip label={n.type || n.Type || n.category} size="small" sx={{ mt: 1 }} />
                   </CardContent>
                 </Card>
               ))}
@@ -66,9 +69,9 @@ function App() {
               {priority.map((n, i) => (
                 <Card key={i} sx={{ mb: 2, borderLeft: '4px solid #1976d2' }}>
                   <CardContent>
-                    <Typography variant="h6">{n.title}</Typography>
-                    <Typography>{n.message}</Typography>
-                    <Chip label={n.type} size="small" sx={{ mt: 1 }} />
+                    <Typography variant="h6">{n.title || n.Title || n.subject}</Typography>
+                    <Typography>{n.message || n.Message || n.body || n.content}</Typography>
+                    <Chip label={n.type || n.Type || n.category} size="small" sx={{ mt: 1 }} />
                   </CardContent>
                 </Card>
               ))}
