@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Container, Typography, Box, Tabs, Tab, Card, CardContent, Chip, CircularProgress } from '@mui/material';
 
-const log = (stack, level, package_, message) => {
-  console.log(`[${level.toUpperCase()}] [${stack}] [${package_}] ${message}`);
+const log = (stack, level, pkg, message) => {
+  console.log(`[${level.toUpperCase()}] [${stack}] [${pkg}] ${message}`);
 };
 
 function App() {
@@ -13,29 +13,27 @@ function App() {
 
   useEffect(() => {
     log('frontend', 'info', 'App', 'Fetching notifications');
-    fetch('http://4.224.186.213/evaluation-service/notifications')
+    fetch('http://4.224.186.213/evaluation-service/notifications', {
+      headers: { 'Authorization': 'Bearer xxkJnk' }
+    })
       .then(res => res.json())
       .then(data => {
-        log('frontend', 'info', 'App', 'Notifications fetched successfully');
-        setNotifications(data);
+        log('frontend', 'info', 'App', 'Data received: ' + JSON.stringify(data).slice(0,100));
+        const list = Array.isArray(data) ? data : Array.isArray(data.notifications) ? data.notifications : Array.isArray(data.data) ? data.data : [];
+        setNotifications(list);
         setLoading(false);
       })
       .catch(err => {
-        log('frontend', 'error', 'App', 'Failed to fetch notifications');
+        log('frontend', 'error', 'App', 'Failed: ' + err.message);
         setLoading(false);
       });
   }, []);
 
-  const filtered = filter === 'all'
-    ? notifications
-    : notifications.filter(n => n.type === filter);
-
-  const priority = [...notifications]
-    .sort((a, b) => {
-      const weight = { Placement: 3, Result: 2, Event: 1 };
-      return (weight[b.type] || 0) - (weight[a.type] || 0);
-    })
-    .slice(0, 10);
+  const filtered = filter === 'all' ? notifications : notifications.filter(n => n.type === filter);
+  const priority = [...notifications].sort((a, b) => {
+    const w = { Placement: 3, Result: 2, Event: 1 };
+    return (w[b.type] || 0) - (w[a.type] || 0);
+  }).slice(0, 10);
 
   return (
     <Container maxWidth="md" sx={{ mt: 4 }}>
@@ -51,7 +49,7 @@ function App() {
               {['all', 'Event', 'Result', 'Placement'].map(t => (
                 <Chip key={t} label={t} onClick={() => setFilter(t)} sx={{ mr: 1, mb: 2 }} color={filter === t ? 'primary' : 'default'} />
               ))}
-              {filtered.map((n, i) => (
+              {filtered.length === 0 ? <Typography>No notifications found</Typography> : filtered.map((n, i) => (
                 <Card key={i} sx={{ mb: 2 }}>
                   <CardContent>
                     <Typography variant="h6">{n.title}</Typography>
